@@ -143,6 +143,51 @@ export default function Home() {
 
 </section>
 
+{/* Audit Form Section */}
+<section className="px-6 py-24 bg-[#111111]">
+
+  <div className="max-w-3xl mx-auto">
+
+    <h2 className="text-4xl font-bold text-center mb-12">
+      Audit Your AI Spending
+    </h2>
+
+    <div className="space-y-6">
+
+      <input
+  type="number"
+  placeholder="ChatGPT Monthly Spend (₹)"
+  className="w-full p-4 rounded-xl bg-black border border-gray-800"
+/>
+
+<input
+  type="number"
+  placeholder="Claude Monthly Spend (₹)"
+  className="w-full p-4 rounded-xl bg-black border border-gray-800"
+/>
+
+<input
+  type="number"
+  placeholder="Cursor Monthly Spend (₹)"
+  className="w-full p-4 rounded-xl bg-black border border-gray-800"
+/>
+
+<input
+  type="number"
+  placeholder="Gemini Monthly Spend (₹)"
+  className="w-full p-4 rounded-xl bg-black border border-gray-800"
+/>
+
+      <button className="w-full bg-white text-black py-4 rounded-xl font-semibold hover:bg-gray-200 transition">
+        Generate Audit Report
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
 <footer className="border-t border-gray-800 py-8 text-center text-gray-500">
   Built for startups using AI tools daily.
 </footer>
