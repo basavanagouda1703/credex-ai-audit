@@ -1,6 +1,43 @@
+"use client";
+import {useState } from "react";
 import { ArrowRight } from "lucide-react";
 
 export default function Home() {
+  const [chatgpt, setChatgpt] = useState("");
+  const [claude, setClaude] = useState("");
+  const [cursor, setCursor] = useState("");
+  const [gemini, setGemini] = useState("");
+
+  const [result, setResult] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+
+  const [teamSize, setTeamSize] = useState("");
+  const [useCase, setUseCase] = useState("");
+
+  const generateAudit = async () => {
+    setLoading(true);
+  const response = await fetch("http://localhost:5000/audit", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      chatgpt,
+      claude,
+      cursor,
+      gemini,
+      teamSize,
+      useCase,
+    }),
+  });
+
+  const data = await response.json();
+
+  setResult(data);
+
+  setLoading(false);
+};
+
   return (
     <main className="min-h-screen bg-black text-white">
 
@@ -157,30 +194,107 @@ export default function Home() {
       <input
   type="number"
   placeholder="ChatGPT Monthly Spend (₹)"
+  value={chatgpt}
+  onChange={(e) => setChatgpt(e.target.value)}
   className="w-full p-4 rounded-xl bg-black border border-gray-800"
 />
 
 <input
   type="number"
   placeholder="Claude Monthly Spend (₹)"
+  value={claude}
+  onChange={(e) => setClaude(e.target.value)}
   className="w-full p-4 rounded-xl bg-black border border-gray-800"
 />
 
 <input
   type="number"
   placeholder="Cursor Monthly Spend (₹)"
+  value={cursor}
+  onChange={(e) => setCursor(e.target.value)}
   className="w-full p-4 rounded-xl bg-black border border-gray-800"
 />
 
 <input
   type="number"
   placeholder="Gemini Monthly Spend (₹)"
+  value={gemini}
+  onChange={(e) => setGemini(e.target.value)}
   className="w-full p-4 rounded-xl bg-black border border-gray-800"
 />
 
-      <button className="w-full bg-white text-black py-4 rounded-xl font-semibold hover:bg-gray-200 transition">
-        Generate Audit Report
-      </button>
+<input
+  type="number"
+  placeholder="Team Size"
+  value={teamSize}
+  onChange={(e) => setTeamSize(e.target.value)}
+  className="w-full p-4 rounded-xl bg-black border border-gray-800"
+/>
+
+<select
+  value={useCase}
+  onChange={(e) => setUseCase(e.target.value)}
+  className="w-full p-4 rounded-xl bg-black border border-gray-800"
+>
+  <option value="">Select Primary Use Case</option>
+  <option value="coding">Coding</option>
+  <option value="research">Research</option>
+  <option value="writing">Writing</option>
+  <option value="data-analysis">Data Analysis</option>
+</select>
+
+      <button
+  onClick={generateAudit}
+  disabled={loading}
+  className="bg-green-500 hover:bg-green-600 px-6 py-3 rounded-xl text-white font-semibold transition duration-300 disabled:opacity-50"
+>
+  {loading ? "Generating Report..." : "Generate Audit Report"}
+</button>
+
+      {result && (
+  <div className="mt-10 grid md:grid-cols-3 gap-6">
+
+    {/* Total Spend */}
+    <div className="bg-white/10 border border-white/20 rounded-2xl p-6 backdrop-blur-md">
+      <h3 className="text-gray-400 text-lg mb-2">
+        Monthly Spend
+      </h3>
+
+      <p className="text-3xl font-bold text-white">
+        ₹{result.total}
+      </p>
+    </div>
+
+    {/* Savings */}
+    <div className="bg-green-500/10 border border-green-500/30 rounded-2xl p-6 backdrop-blur-md">
+      <h3 className="text-green-300 text-lg mb-2">
+        Potential Savings
+      </h3>
+
+      <p className="text-3xl font-bold text-green-400">
+        ₹{result.savings}
+      </p>
+    </div>
+
+    {/* Recommendation */}
+    <div className="bg-blue-500/10 border border-blue-500/30 rounded-2xl p-6 backdrop-blur-md">
+      <h3 className="text-blue-300 text-lg mb-2">
+        Recommendation
+      </h3>
+
+     
+        <ul className="space-y-2">
+  {result.recommendations.map((item: string, index: number) => (
+    <li key={index}>
+       {item}
+    </li>
+  ))}
+</ul>
+
+    </div>
+
+  </div>
+)}
 
     </div>
 
