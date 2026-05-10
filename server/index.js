@@ -1,7 +1,17 @@
+require("dotenv").config();
+const mongoose = require("mongoose");
+
+const Audit = require("./models/Audit");
+
 const express = require("express");
 const cors = require("cors");
 
 const app = express();
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(() => console.log("MongoDB Connected"))
+  .catch((err) => console.log(err));
+
 
 app.use(cors());
 app.use(express.json());
@@ -69,11 +79,37 @@ if (useCase === "research" && Number(claude) === 0) {
   );
 }
 
+const savings = total > 5000 ? 1500 : total > 2000 ? 500 : 0;
+
+const recommendation = recommendations.join(" ");
+
+await Audit.create({
+  chatgpt,
+  claude,
+  cursor,
+  gemini,
+  total,
+  savings,
+  recommendation,
+});
+
   res.json({
     total,
     recommendations,
     savings: total > 5000 ? 1500 : total > 2000 ? 500 : 0,
   });
+});
+
+app.get("/audits", async (req, res) => {
+  try {
+    const audits = await Audit.find().sort({ createdAt: -1 });
+
+    res.json(audits);
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to fetch audits",
+    });
+  }
 });
 
 const PORT = 5000;
