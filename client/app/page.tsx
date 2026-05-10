@@ -18,7 +18,7 @@ export default function Home() {
 
   const fetchAuditHistory = async () => {
   try {
-    const response = await fetch("http://localhost:5000/audits");
+    const response = await fetch("https://credex-backend-d8p8.onrender.com/audits");
 
     const data = await response.json();
 
@@ -33,27 +33,37 @@ useEffect(() => {
 }, []);
 
   const generateAudit = async () => {
+  try {
     setLoading(true);
-  const response = await fetch("http://localhost:5000/audit", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      chatgpt,
-      claude,
-      cursor,
-      gemini,
-      teamSize,
-      useCase,
-    }),
-  });
 
-  const data = await response.json();
+    const response = await fetch(
+      "https://credex-backend-d8p8.onrender.com/audit",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          chatgpt,
+          claude,
+          cursor,
+          gemini,
+          teamSize,
+          useCase,
+        }),
+      }
+    );
 
-  setResult(data);
+    const data = await response.json();
 
-  fetchAuditHistory();
+    setResult(data);
+
+    fetchAuditHistory();
+
+  } catch (error) {
+    console.log(error);
+    alert("Backend connection failed");
+  }
 
   setLoading(false);
 };
